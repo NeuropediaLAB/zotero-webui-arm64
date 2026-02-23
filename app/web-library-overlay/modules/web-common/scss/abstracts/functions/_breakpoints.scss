@@ -1,0 +1,18 @@
+@use "sass:list";
+@use "sass:meta";
+@use "../variables/breakpoints" as *;
+
+@function breakpoint-next($n) {
+    $breakpoint-names: map-keys($breakpoints);
+    @return if($n < list.length($breakpoint-names), list.nth($breakpoint-names, $n + 1), null);
+}
+
+@function breakpoint-infix($name) {
+    @return if(breakpoint-next(breakpoint-index($name)), "-#{$name}", "");
+}
+
+@function breakpoint-index($name) {
+    $breakpoint-names: map-keys($breakpoints);
+    $index: list.index($breakpoint-names, $name);
+    @return if($index, $index, null);
+}

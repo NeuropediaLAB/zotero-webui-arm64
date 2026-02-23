@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  pdf-proxy:
+    image: 192.168.0.105:5555/zotero-pdf-proxy:latest
+    networks:
+      - zotero
+    environment:
+      - ZOTERO_ROOT=/data/zotero
+      - PDF_PROXY_BASIC_AUTH_USER=arkantu
+      - PDF_PROXY_BASIC_AUTH_PASSWORD=akelarre
+    volumes:
+      - /home/arkantu/Zotero/storage:/data/zotero:ro
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == raspberrypi5-2-manager
+      restart_policy:
+        condition: on-failure
+    ports:
+      - "8280:8000"
+
+  web-library:
+    image: 192.168.0.105:5555/zotero-web-library:latest
+    networks:
+      - zotero
+    environment:
+      - PDF_PROXY_BASE_URL=https://zotero.neuropedialab.org/pdf
+      - ZOTERO_API_KEY=${ZOT…_KEY}
+      - ZOTERO_API_AUTHORITY_PART=api.zotero.org
+      - ZOTERO_USER_SLUG=arkantu
+      - ZOTERO_USER_ID=332710
+      - ZOTERO_INCLUDE_MY_LIBRARY=true
+      - ZOTERO_INCLUDE_USER_GROUPS=true
+      - ZOTERO_LIBRARIES_INCLUDE_JSON=
+      - WEB_LIBRARY_ALLOW_UPLOADS=false
+      - WEB_LIBRARY_BASIC_AUTH_USER=arkantu
+      - WEB_LIBRARY_BASIC_AUTH_PASSWORD=akelarre
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == raspberrypi5-2-manager
+      restart_policy:
+        condition: on-failure
+    ports:
+      - "8281:80"
+
+networks:
+  zotero:
+    driver: overlay
